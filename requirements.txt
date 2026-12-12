@@ -1,0 +1,20 @@
+# Pinned dependencies for the MDE benchmark.
+# PyPI is the primary index; the PyTorch CUDA 12.8 wheels are fetched from the
+# official PyTorch extra index (forward-compatible with the NVIDIA 595.xx
+# driver / CUDA 13.2 reported by nvidia-smi on the RTX 5050).
+--index-url https://pypi.org/simple
+--extra-index-url https://download.pytorch.org/whl/cu128
+
+torch==2.9.0+cu128
+torchvision==0.24.0+cu128
+
+numpy==2.2.3
+scipy==1.15.1
+Pillow==11.2.1
+opencv-python==4.10.0.84
+matplotlib==3.10.1
+pandas==2.3.1
+PyYAML==6.0.2
+tqdm==4.67.1
+pytest==8.4.1
+transformers==4.55.0

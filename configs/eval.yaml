@@ -1,0 +1,77 @@
+# Evaluation configuration for the MDE benchmark.
+# All settings live here or on the command line; no magic numbers in code.
+
+# General
+seed: 42
+device: cuda        # cuda or cpu
+dtype: fp16         # fp16 or bf16 inference
+batch_size: 2
+num_workers: 2
+
+# Datasets
+datasets:
+  nyu:
+    root: data/nyu
+    split: test                      # standard 654-image test split
+    depth_min: 0.001                 # meters
+    depth_max: 10.0                  # meters
+    crop: null                       # no crop for NYU by default
+    fallback_subset: 50              # small subset for quick smoke tests
+  kitti:
+    root: data/kitti
+    split: eigen                     # Eigen test split (Extended tier)
+    depth_min: 0.001                 # meters
+    depth_max: 80.0                  # meters
+    crop: garg                       # Garg/Eigen crop
+    fallback_subset: 50
+
+# Models (checkpoint sources and licenses to be verified and recorded)
+models:
+  midas_dpt_hybrid:
+    output_type: relative_disparity
+    checkpoint: UNVERIFIED
+    license: UNVERIFIED
+  depth_anything_v2_small:
+    output_type: relative_depth
+    checkpoint: UNVERIFIED
+    license: UNVERIFIED
+  depth_anything_v2_base:
+    output_type: relative_depth
+    checkpoint: UNVERIFIED
+    license: UNVERIFIED
+  zoedepth_nk:
+    output_type: metric_depth
+    checkpoint: UNVERIFIED
+    license: UNVERIFIED
+
+# Alignment protocols (section 5.1). Every reported number states its protocol.
+alignment:
+  protocols:
+    - scale_shift      # per-image least-squares scale + shift in native space
+    - median           # scale-only alignment by median matching
+  primary: scale_shift
+
+# Metrics (section 5.3). Computed per image, averaged over images.
+metrics:
+  - absrel
+  - sqrel
+  - rmse
+  - rmse_log
+  - silog
+  - delta1
+  - delta2
+  - delta3
+
+# Efficiency (section 5.4)
+efficiency:
+  warmup_iters: 10
+  timed_iters: 50
+
+# Robustness corruptions (section 5.5, Extended tier)
+corruptions:
+  severities: [1, 2, 3]
+  names: [gaussian_noise, motion_blur, defocus_blur, brightness, jpeg]
+
+# Output
+output_dir: results
+save_per_image: true
