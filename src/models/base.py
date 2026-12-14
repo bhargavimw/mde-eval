@@ -1,6 +1,6 @@
 """Base model interface and registry for MDE benchmark wrappers.
 
-All wrappers implement:
+All wrappers implement the DepthModel interface:
 
     class DepthModel:
         name: str
@@ -8,9 +8,11 @@ All wrappers implement:
 
         def load(self, device: str, dtype: str) -> None: ...
         def predict(self, images: torch.Tensor) -> torch.Tensor:
-            """images: (B,3,H,W) float in [0,1]. Returns (B,1,H,W) in native space."""
+            # images: (B,3,H,W) float in [0,1].
+            # Returns (B,1,H,W) in native output space.
 
-Preprocessing (normalization, resizing to multiples of 14, etc.) lives inside the wrapper.
+Preprocessing (normalization, resizing to multiples of 14, etc.) lives inside
+the wrapper.
 """
 
 from __future__ import annotations

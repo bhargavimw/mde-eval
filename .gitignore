@@ -11,9 +11,6 @@ results/*
 !results/.gitkeep
 nyu_depth_local/
 
-# AGENTS.md is the agent contract — not part of the committed repo
-AGENTS.md
-
 # Python virtual environments
 .venv/
 venv/

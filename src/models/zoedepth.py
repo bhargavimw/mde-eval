@@ -13,11 +13,12 @@ import torch
 from transformers import ZoeDepthForDepthEstimation
 
 from .base import DepthModel
+from .registry import register
 
 logger = logging.getLogger(__name__)
 
 
-@DepthModel.register  # type: ignore[misc]
+@register("zoedepth_nk")
 class ZoeDepthNK(DepthModel):
     name = "zoedepth_nk"
     output_type: str = "metric_depth"
@@ -51,12 +52,14 @@ class ZoeDepthNK(DepthModel):
             raise RuntimeError("Model not loaded. Call load() first.")
 
         orig_h, orig_w = images.shape[-2:]
+        images = images.to(dtype=self._dtype)
 
-        # ZoeDepth uses its own preprocessing; pass pixel_values directly.
         out = self._model(pixel_values=images)
         pred = out.predicted_depth  # (B,1,H,W) in meters
+        # ZoeDepth returns (B, H, W); add channel dim → (B, 1, H, W)
+        if pred.ndim == 3:
+            pred = pred.unsqueeze(1)
 
-        # Resize back if needed (ZoeDepth may change resolution internally)
         if pred.shape[-2:] != (orig_h, orig_w):
             pred = torch.nn.functional.interpolate(
                 pred, size=(orig_h, orig_w), mode="bilinear", align_corners=False

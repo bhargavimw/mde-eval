@@ -140,16 +140,18 @@ def _stage_predict(
         torch.cuda.reset_peak_memory_stats()
 
     with torch.no_grad():
+        # ---- Warm-up (not timed, predictions not saved) ----
+        for i in range(min(warmup, len(loader))):
+            sample = loader[i]
+            img = sample.image.unsqueeze(0).to(device)
+            _ = model.predict(img)
+            if torch.cuda.is_available():
+                torch.cuda.synchronize()
+
+        # ---- Timed run: all images, predictions cached ----
         for i in range(len(loader)):
             sample = loader[i]
             img = sample.image.unsqueeze(0).to(device)  # (1,3,H,W)
-
-            # warm-up
-            if i < warmup:
-                _ = model.predict(img)
-                if torch.cuda.is_available():
-                    torch.cuda.synchronize()
-                continue
 
             t0 = time.perf_counter()
             pred = model.predict(img)  # (1,1,H,W) native space

@@ -14,7 +14,7 @@ datasets:
     root: data/nyu
     local_root: nyu_depth_local/nyu-depth-cc93d94b   # source extraction (untouched)
     manifest: nyu-depth.ndjson                        # provenance index
-    split: test                                       # official 654-image test split
+    split: val                        # 654-image test-equivalent (official test split)
     depth_min: 0.001                                  # meters
     depth_max: 10.0                                   # meters
     depth_scale: 0.001                                # uint16 mm → meters (÷1000)

@@ -13,11 +13,12 @@ import torch
 from transformers import DepthAnythingForDepthEstimation
 
 from .base import DepthModel
+from .registry import register
 
 logger = logging.getLogger(__name__)
 
 
-@DepthModel.register  # type: ignore[misc]
+@register("depth_anything_v2_small")
 class DepthAnythingV2Small(DepthModel):
     name = "depth_anything_v2_small"
     output_type: str = "relative_disparity"
@@ -50,19 +51,18 @@ class DepthAnythingV2Small(DepthModel):
         if self._model is None:
             raise RuntimeError("Model not loaded. Call load() first.")
 
-        # DA2 expects inputs normalized with its image processor mean/std.
-        # Transformers handles this via the model's internal preprocessing when
-        # pixel_values are passed directly; we resize to 518×518 here.
         orig_h, orig_w = images.shape[-2:]
+        images = images.to(dtype=self._dtype)
         images_r = torch.nn.functional.interpolate(
             images, size=(518, 518), mode="bilinear", align_corners=False
         )
 
         out = self._model(pixel_values=images_r)
-        # predicted_depth is (B,1,518,518) in disparity-like space
         pred = out.predicted_depth  # type: ignore[attr-defined]
+        # DA2 returns (B, H, W); add channel dim → (B, 1, H, W)
+        if pred.ndim == 3:
+            pred = pred.unsqueeze(1)
 
-        # Resize back to original resolution
         pred = torch.nn.functional.interpolate(
             pred, size=(orig_h, orig_w), mode="bilinear", align_corners=False
         )
