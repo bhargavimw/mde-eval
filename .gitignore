@@ -1,11 +1,18 @@
-# Data, checkpoints, and results (large artifacts; never commit).
-# Ignore contents but keep the directories via tracked .gitkeep placeholders.
+# Data, checkpoints, results, and local extraction (never commit).
+# Track data/README.md and .gitkeep placeholders only.
 data/*
 !data/.gitkeep
+!data/README.md
+data/nyu/
+!data/nyu/.gitkeep
 checkpoints/*
 !checkpoints/.gitkeep
 results/*
 !results/.gitkeep
+nyu_depth_local/
+
+# AGENTS.md is the agent contract — not part of the committed repo
+AGENTS.md
 
 # Python virtual environments
 .venv/

@@ -1,0 +1,41 @@
+# Model registry for the MDE benchmark.
+# Checkpoint repo ids and licenses verified against official sources.
+# Anything unconfirmed is marked UNVERIFIED and reported to the user.
+
+models:
+  depth_anything_v2_small:
+    enabled: true
+    checkpoint: depth-anything/Depth-Anything-V2-Small-hf
+    hf_task: DepthAnythingForDepthEstimation
+    output_type: relative_disparity
+    license: Apache-2.0
+    license_source: https://github.com/DepthAnything/Depth-Anything-V2
+    input_resolution: [518, 518]      # DINOv2 backbone → multiple of 14
+    training_data: "mixed (indoor + outdoor); zero-shot claims limited by overlap"
+    role: "Strong, fast relative model"
+    estimated_params_m: 24.8
+
+  zoedepth_nk:
+    enabled: true
+    checkpoint: Intel/zoedepth-nyu-kitti
+    hf_task: ZoeDepthForDepthEstimation
+    output_type: metric_depth
+    license: MIT
+    license_source: https://github.com/isl-org/ZoeDepth  (model-card tag UNVERIFIED — confirm on HF page)
+    input_resolution: null          # uses its own preprocessing
+    training_data: "NYU train + KITTI → fine-tuned on NYU train; IN-DOMAIN, NOT zero-shot"
+    role: "Metric reference"
+    estimated_params_m: null        # measured at runtime
+    in_domain_warning: true
+
+  midas_dpt_large:
+    enabled: false                  # disabled — optional add-back only
+    checkpoint: Intel/dpt-large
+    hf_task: DPTForDepthEstimation
+    output_type: relative_disparity
+    license: UNVERIFIED             # MiDaS code MIT; model card to confirm
+    license_source: https://github.com/isl-org/MiDaS
+    input_resolution: null
+    training_data: "mixed"
+    role: "Classic baseline (optional add-back)"
+    estimated_params_m: 343         # estimate

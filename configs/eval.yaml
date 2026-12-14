@@ -1,77 +1,58 @@
-# Evaluation configuration for the MDE benchmark.
+# Evaluation configuration for the MDE benchmark (NYU-only, 2 models).
 # All settings live here or on the command line; no magic numbers in code.
 
 # General
-seed: 42
+seed: 0
 device: cuda        # cuda or cpu
-dtype: fp16         # fp16 or bf16 inference
-batch_size: 2
+dtype: float16      # float16 or float32 inference
+batch_size: 1
 num_workers: 2
 
-# Datasets
+# Datasets (NYU Depth V2 only — KITTI out of scope per PLAN.md S1)
 datasets:
   nyu:
     root: data/nyu
-    split: test                      # standard 654-image test split
-    depth_min: 0.001                 # meters
-    depth_max: 10.0                  # meters
-    crop: null                       # no crop for NYU by default
-    fallback_subset: 50              # small subset for quick smoke tests
-  kitti:
-    root: data/kitti
-    split: eigen                     # Eigen test split (Extended tier)
-    depth_min: 0.001                 # meters
-    depth_max: 80.0                  # meters
-    crop: garg                       # Garg/Eigen crop
-    fallback_subset: 50
+    local_root: nyu_depth_local/nyu-depth-cc93d94b   # source extraction (untouched)
+    manifest: nyu-depth.ndjson                        # provenance index
+    split: test                                       # official 654-image test split
+    depth_min: 0.001                                  # meters
+    depth_max: 10.0                                   # meters
+    depth_scale: 0.001                                # uint16 mm → meters (÷1000)
+    crop: [45, 471, 41, 601]                          # Eigen crop on 480×640 (null disables)
+    max_images: null                                  # 50 → fallback subset
+    fallback_subset: 50                               # fixed seed-0 subset for fast iteration
 
-# Models (checkpoint sources and licenses to be verified and recorded)
+# Models (registry: see configs/models.yaml)
 models:
-  midas_dpt_hybrid:
-    output_type: relative_disparity
-    checkpoint: UNVERIFIED
-    license: UNVERIFIED
   depth_anything_v2_small:
-    output_type: relative_depth
-    checkpoint: UNVERIFIED
-    license: UNVERIFIED
-  depth_anything_v2_base:
-    output_type: relative_depth
-    checkpoint: UNVERIFIED
-    license: UNVERIFIED
+    enabled: true
   zoedepth_nk:
-    output_type: metric_depth
-    checkpoint: UNVERIFIED
-    license: UNVERIFIED
+    enabled: true
+  midas_dpt_large:
+    enabled: false        # disabled registry entry (optional add-back)
 
-# Alignment protocols (section 5.1). Every reported number states its protocol.
+# Alignment protocols (AGENTS §5.1). Every reported number states its protocol.
 alignment:
-  protocols:
-    - scale_shift      # per-image least-squares scale + shift in native space
-    - median           # scale-only alignment by median matching
-  primary: scale_shift
+  primary: scale_shift    # per-image least-squares scale+shift in native space
+  secondary: median_scale # scale-only alignment in native space
+  eps: 1.0e-6
 
-# Metrics (section 5.3). Computed per image, averaged over images.
+# Metrics (AGENTS §5.3). Computed per image, averaged over images.
 metrics:
-  - absrel
-  - sqrel
-  - rmse
-  - rmse_log
-  - silog
-  - delta1
-  - delta2
-  - delta3
+  names: [absrel, sqrel, rmse, rmse_log, silog, delta1, delta2, delta3]
+  silog_lambda: 1.0
 
-# Efficiency (section 5.4)
+# Efficiency (AGENTS §5.4)
 efficiency:
   warmup_iters: 10
   timed_iters: 50
 
-# Robustness corruptions (section 5.5, Extended tier)
+# Robustness corruptions (AGENTS §5.5, Extended tier)
 corruptions:
   severities: [1, 2, 3]
-  names: [gaussian_noise, motion_blur, defocus_blur, brightness, jpeg]
+  names: [gaussian_noise, motion_blur, brightness, jpeg]
 
 # Output
 output_dir: results
 save_per_image: true
+save_predictions: true
